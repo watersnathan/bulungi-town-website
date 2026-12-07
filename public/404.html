@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex" />
+    <title>Returning to Bulungi Town</title>
+    <script>
+      const base = '/bulungi-town-website/'
+      const route = window.location.pathname.slice(base.length) + window.location.search + window.location.hash
+      sessionStorage.setItem('github-pages-redirect', route)
+      window.location.replace(base)
+    </script>
+  </head>
+  <body>
+    <p>Returning to Bulungi Town…</p>
+  </body>
+</html>

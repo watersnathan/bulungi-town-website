@@ -14,6 +14,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script>
+      const pendingRoute = sessionStorage.getItem('github-pages-redirect')
+      if (pendingRoute) {
+        sessionStorage.removeItem('github-pages-redirect')
+        history.replaceState(null, '', `/bulungi-town-website/${pendingRoute}`)
+      }
+    </script>
     <title>Bulungi Town — Play, Laugh, and Enjoy!</title>
   </head>
   <body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body>

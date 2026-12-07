@@ -10,7 +10,11 @@ A responsive React + TypeScript website proposal for Bulungi Town at YK Lugogo M
 4. Run `npm run dev` and open the local URL Vite prints.
 5. Run `npm run build` to create the deployable site in `dist/`.
 
-The deployment host must serve `index.html` for client-side routes (SPA fallback). Set the canonical website origin in `public/sitemap.xml` before release if the deployment domain changes.
+## GitHub Pages (free hosting)
+
+The repository is configured to publish the `dist/` folder to GitHub Pages whenever changes are pushed to `main`. In the repository settings, open **Pages** and select **GitHub Actions** as the build and deployment source. The site will then be available at `https://watersnathan.github.io/bulungi-town-website/`.
+
+The Vite base path and React Router basename are set for this repository. `public/404.html` preserves client-side routes when a visitor opens or refreshes a page directly. Set the canonical website origin in `public/sitemap.xml` before release if the deployment domain changes.
 
 ## Optional Supabase enquiries
 
