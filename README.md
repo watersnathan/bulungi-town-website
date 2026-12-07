@@ -1,0 +1,48 @@
+# Bulungi Town website proposal
+
+A responsive React + TypeScript website proposal for Bulungi Town at YK Lugogo Mall, Kampala. It uses Vite, Tailwind CSS, Framer Motion, Lucide React, React Router and optional Supabase form storage.
+
+## Local setup
+
+1. Install Node.js 20 or later.
+2. Run `npm install`.
+3. Copy `.env.example` to `.env.local` and add Bulungi Town's approved WhatsApp number in international digits (country code, no `+` or spaces). Add Supabase values only if the project is configured.
+4. Run `npm run dev` and open the local URL Vite prints.
+5. Run `npm run build` to create the deployable site in `dist/`.
+
+The deployment host must serve `index.html` for client-side routes (SPA fallback). Set the canonical website origin in `public/sitemap.xml` before release if the deployment domain changes.
+
+## Optional Supabase enquiries
+
+Create a Supabase project and run [`supabase/schema.sql`](supabase/schema.sql) in its SQL editor. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the deployment environment. The browser uses only the public anon key; never add a service-role key to a `VITE_` variable. Assign `app_metadata.role = manager` only to approved management accounts using a trusted admin tool.
+
+The schema stores submissions in `enquiries`. Its public policy allows inserts, while reading is limited by RLS to signed-in accounts with `app_metadata.role = manager`. The `/admin` route provides manager sign-in and protected enquiry viewing. This proposal does not yet include content editing for event, price or gallery records; those require management-approved content fields and a publishing workflow. Database writes are not enabled until Supabase credentials exist.
+
+With `VITE_WHATSAPP_NUMBER` set, contact and party forms open a prefilled WhatsApp draft, and pricing enquiries open WhatsApp with a request for current rates. The visitor reviews the draft and taps Send; the website does not send messages automatically. Without the approved number, forms use Supabase when configured or open a prefilled email to `support@bulungitown.com`. Newsletter sign-up remains an email/Supabase handoff.
+
+## Content approval before launch
+
+- The supplied logo is included in `public/bulungi-town-logo-original.png`; the header and footer use a whitespace-cropped transparent copy at `public/bulungi-town-logo.png`.
+- The theme in `src/styles.css` and `tailwind.config.js` follows the supplied logo: deep blue `#1C448C`, royal blue `#2C64CC`, cyan `#44B4E4`, and yellow `#FACE17`.
+- Photos are remote Unsplash stock demonstrations. They are labelled illustrative and must be replaced with approved Bulungi Town photography before public launch.
+- Attraction sub-details, opening hours, prices, package contents, social links and WhatsApp number are not invented. Ask management to verify and provide these.
+- WhatsApp and social links are optional environment values (`VITE_WHATSAPP_NUMBER`, `VITE_INSTAGRAM_URL`, `VITE_FACEBOOK_URL`, `VITE_TIKTOK_URL`) and should be supplied by management. WhatsApp form drafts require the approved phone number.
+- Gallery video playback is enabled when a management-approved video URL is supplied as `VITE_GALLERY_VIDEO_URL`.
+- Booking forms submit enquiries only. No booking or availability is confirmed.
+- The Google Maps embed uses a search query for YK Lugogo Mall. Confirm the exact pin with management.
+
+## Project layout
+
+```text
+src/
+  App.tsx             Routes, pages, interactions and reusable UI
+  styles.css          Responsive visual system and page styling
+  lib/backend.ts      Optional Supabase submissions and email fallback
+  main.tsx            Vite entry point
+public/
+  bulungi-town-logo.png         Cropped transparent supplied logo
+  bulungi-town-logo-original.png Supplied original logo image
+  robots.txt
+  sitemap.xml
+supabase/schema.sql   Optional enquiries table and RLS starting point
+```
