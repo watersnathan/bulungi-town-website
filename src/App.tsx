@@ -22,24 +22,24 @@ const photos = {
 const nav = [['Home','/'],['About','/about'],['Experiences','/experiences'],['Gallery','/gallery'],['Parties & Events','/events'],['Pricing','/pricing'],['Contact','/contact']]
 
 function Brand({light=false}:{light?:boolean}) { return <Link to="/" className={`brand ${light?'brand-light':''}`} aria-label="Bulungi Town home"><img className="brand-image" src={`${import.meta.env.BASE_URL}bulungi-town-logo.png`} alt="Bulungi Town — Café, Arcade, Soft Play"/></Link> }
+// A transparent glass navbar fixed over every page. Over the dark opening and page heroes it is a clear smoky
+// glass with white text; over light sections it turns into frosted white glass with blue text.
 function Header({home}:{home:boolean}) {
   const [open,setOpen]=useState(false)
+  const [tone,setTone]=useState<'dark'|'light'>('dark')
+  const [scrolled,setScrolled]=useState(false)
   const loc=useLocation()
   useEffect(()=>{setOpen(false)},[loc.pathname])
-  useEffect(()=>{if(!open)return;const key=(e:KeyboardEvent)=>{if(e.key==='Escape')setOpen(false)};window.addEventListener('keydown',key);document.documentElement.classList.add('menu-open');return()=>{window.removeEventListener('keydown',key);document.documentElement.classList.remove('menu-open')}},[open])
+  useEffect(()=>{
+    let raf=0
+    const update=()=>{raf=0;const stage=document.querySelector('.journey, .page-hero');const bottom=stage?stage.getBoundingClientRect().bottom:0;setTone(bottom>70?'dark':'light');setScrolled(window.scrollY>8)}
+    const onScroll=()=>{if(!raf)raf=requestAnimationFrame(update)}
+    update();const late=window.setTimeout(update,250)
+    window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll)
+    return()=>{cancelAnimationFrame(raf);window.clearTimeout(late);window.removeEventListener('scroll',onScroll);window.removeEventListener('resize',onScroll)}
+  },[loc.pathname])
   const toTop=()=>{if(loc.pathname==='/')window.scrollTo({top:0})}
-  return <>
-    <header className={`site-header${home?' is-home':''}`} data-site-header>
-      <div className="header-side"><button type="button" className="menu-button" onClick={()=>setOpen(true)} aria-expanded={open} aria-controls="site-menu"><Menu size={17}/> Menu</button><NavLink className="header-link" to="/experiences">Experiences</NavLink><NavLink className="header-link" to="/events">Parties & Events</NavLink></div>
-      <Link className="header-cta" to="/parties">Book your experience <ArrowUpRight size={15}/></Link>
-    </header>
-    <Link to="/" onClick={toTop} className={`header-mark${home?' is-home':''}`} data-site-header aria-label="Bulungi Town home"><img src={`${import.meta.env.BASE_URL}bulungi-town-logo.png`} alt="" width="700" height="707"/></Link>
-    {open&&<div id="site-menu" className="site-menu" role="dialog" aria-modal="true" aria-label="Site menu">
-      <div className="site-menu-top"><span>YOUR HAPPY PLACE IN KAMPALA</span><button type="button" autoFocus onClick={()=>setOpen(false)} aria-label="Close menu"><X size={20}/> Close</button></div>
-      <nav id="primary-navigation" aria-label="Main navigation" className="site-menu-links">{nav.map(([n,p],i)=><NavLink key={p} to={p} end style={{'--i':i} as React.CSSProperties}><small>0{i+1}</small>{n}</NavLink>)}<Link className="site-menu-cta" to="/parties" style={{'--i':nav.length} as React.CSSProperties}>Book your experience <ArrowUpRight/></Link></nav>
-      <div className="site-menu-foot"><span><MapPin size={14}/> YK Lugogo Mall, 2nd Floor, Eastern Wing</span><a href="mailto:support@bulungitown.com">support@bulungitown.com <ArrowUpRight size={12}/></a></div>
-    </div>}
-  </>
+  return <header className={`site-header tone-${tone}${scrolled?' is-scrolled':''}${home?' is-home':''}`}><div className="nav-wrap"><Link to="/" onClick={toTop} className="brand" aria-label="Bulungi Town home"><img className="brand-image" src={`${import.meta.env.BASE_URL}bulungi-town-logo.png`} alt="Bulungi Town — Café, Arcade, Soft Play"/></Link><button type="button" className="menu-toggle" onClick={()=>setOpen(!open)} aria-label={open?'Close menu':'Open menu'} aria-expanded={open} aria-controls="primary-navigation">{open?<X/>:<Menu/>}</button><nav id="primary-navigation" aria-label="Main navigation" className={open?'nav-links open':'nav-links'}>{nav.map(([n,p])=><NavLink key={p} to={p} end>{n}</NavLink>)}<Link className="nav-cta" to="/parties">BOOK YOUR EXPERIENCE <ArrowUpRight size={15}/></Link></nav></div></header>
 }
 function Footer(){return <><footer className="footer"><div className="footer-row"><p>A little more play.<br/>A lot more together.</p><Brand light/><p className="footer-end">YK Lugogo Mall, 2nd Floor<br/>Eastern Wing · Kampala</p></div><div className="footer-top"><div className="footer-brand"><span className="footer-tag">PLAY, LAUGH, AND ENJOY!</span><p>Café · Arcade · Soft play — your happy place in Kampala.</p></div><div><h4>Explore</h4>{nav.slice(1,6).map(([n,p])=><Link key={p} to={p}>{n}</Link>)}<Link to="/parties">Birthday & group bookings</Link></div><div><h4>Say hello</h4><a href="mailto:support@bulungitown.com">support@bulungitown.com</a><a href="https://maps.google.com/?q=YK+Lugogo+Mall+Kampala" target="_blank" rel="noreferrer">YK Lugogo Mall, Kampala <ArrowUpRight size={12}/></a><Link to="/contact">Get directions <ArrowUpRight size={12}/></Link></div><div className="newsletter"><h4>Good things, occasionally.</h4><p>Updates, special moments and a little more fun in your inbox.</p><Newsletter/></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Bulungi Town. All good things reserved.</span><span><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link><span>Made for making memories.</span></span></div><Wordmark word={WORD}/></footer><div id="end"/></>}
 function Newsletter(){const [msg,setMsg]=useState('');async function send(e:FormEvent<HTMLFormElement>){e.preventDefault();const form=e.currentTarget;const f=new FormData(form);const email=String(f.get('email')||'');const r=await submitEnquiry('newsletter',{email});setMsg(r.message);if(r.ok)form.reset()}return <form className="newsletter-form" onSubmit={send}><label className="sr-only" htmlFor="news-email">Email address</label><input id="news-email" name="email" required type="email" placeholder="Your email address"/><button aria-label="Subscribe"><ArrowRight/></button>{msg&&<small>{msg}</small>}</form>}

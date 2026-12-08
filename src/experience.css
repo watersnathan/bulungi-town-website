@@ -1,20 +1,20 @@
 /* Bulungi Town — motion and visual system: the pinned WebGL journey, the blended header, the white "lid" sections
    that scroll over a footer waiting underneath, and the dark editorial page heroes. Loaded after styles.css. */
 :root {
-  --night: #050a18;
-  --night-2: #0b1633;
+  --night: #0a1f4d;
+  --night-2: #10285a;
   --white: #ffffff;
-  --rule: #1c2b4a;
-  --note: #9fb1d1;
+  --rule: #24437e;
+  --note: #b4c8ec;
   --focus: #face17;
   --gutter: 30px;
   --tracking-display: -0.045em;
-  --fallback-stage: radial-gradient(ellipse at 50% 55%, #face17, #44b4e4 38%, #2c64cc 66%, #050a18);
+  --fallback-stage: radial-gradient(ellipse at 50% 55%, #face17, #44b4e4 38%, #2c64cc 66%, #0a1f4d);
   --rhythm-sky: #a8dcff;
   --rhythm-cyan: #44b4e4;
   --rhythm-royal: #2c64cc;
   --rhythm-gold: #face17;
-  --journey-height: 720vh;
+  --journey-height: 600vh;
   --type-intro: clamp(90px, 13vw, 210px);
   --type-hero: clamp(80px, 24vw, 440px);
   --type-portal: clamp(54px, 6.7vw, 120px);
@@ -23,12 +23,12 @@
   --mark-width: 64px;
 }
 @supports (height: 1svh) {
-  :root { --journey-height: 720svh; }
+  :root { --journey-height: 600svh; }
 }
 @media (max-width: 760px) {
   :root {
     --gutter: 18px;
-    --journey-height: 650vh;
+    --journey-height: 520vh;
     --type-intro: clamp(92px, 27vw, 170px);
     --type-portal: clamp(44px, 11vw, 70px);
     --type-about: 50px;
@@ -38,7 +38,7 @@
 }
 @supports (height: 1svh) {
   @media (max-width: 760px) {
-    :root { --journey-height: 650svh; }
+    :root { --journey-height: 520svh; }
   }
 }
 
@@ -52,54 +52,29 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--focus); outline
 /* ---------- the page lid: everything scrolls up over the footer, which waits underneath ---------- */
 .page-shell { position: relative; z-index: 2; background: var(--cream); }
 
-/* ---------- header: blended text links + the full-colour logo, both fixed ---------- */
-.site-header {
-  position: fixed; inset: var(--header-top) var(--gutter) auto; top: var(--header-top); z-index: 30;
-  height: auto; background: none; display: flex; justify-content: space-between; align-items: center;
-  color: #fff; mix-blend-mode: difference; font: 500 15px/1 'Outfit', sans-serif; letter-spacing: -0.01em;
-  transition: opacity .3s;
+/* ---------- navbar: transparent glass, fixed over every page ---------- */
+.site-header { position: fixed; top: 0; left: 0; right: 0; z-index: 40; background: none; pointer-events: none; }
+.site-header .nav-wrap {
+  pointer-events: auto; width: min(1280px, calc(100% - 52px)); height: 74px; margin: 14px auto 0;
+  padding: 0 clamp(18px, 2.6vw, 36px); border-radius: 18px; border: 1px solid rgba(255, 255, 255, .22);
+  background: rgba(16, 40, 90, .14); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: 0 10px 30px rgba(5, 15, 40, .14); transition: background .35s, border-color .35s, box-shadow .35s;
 }
-.header-side { display: flex; align-items: center; gap: 24px; }
-.site-header a, .menu-button { color: inherit; transition: opacity .2s; }
-.site-header a:hover, .menu-button:hover { opacity: .65; }
-.menu-button { display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
-.header-link.active { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
-.header-cta { display: inline-flex; align-items: center; gap: 6px; }
-.header-mark {
-  position: fixed; z-index: 31; left: 50%; top: calc(var(--header-top) - 14px); transform: translateX(-50%);
-  width: var(--mark-width); transition: opacity .3s, transform .3s;
+.site-header.tone-dark .nav-wrap:hover { background: rgba(16, 40, 90, .24); }
+.site-header.tone-light .nav-wrap { background: rgba(255, 255, 255, .62); border-color: rgba(255, 255, 255, .85); box-shadow: 0 12px 34px rgba(19, 55, 116, .13); }
+.site-header.tone-light .nav-wrap:hover { background: rgba(255, 255, 255, .78); }
+.site-header .brand { height: 66px; }
+.site-header .brand-image { width: 104px; height: 66px; filter: drop-shadow(0 3px 10px rgba(5, 15, 40, .2)); }
+.site-header .nav-cta { background: var(--gold); color: #10285a; }
+@media (min-width: 1021px) {
+  .site-header.tone-dark .nav-links > a:not(.nav-cta) { color: #fff; }
+  .site-header.tone-light .nav-links > a:not(.nav-cta) { color: #1c448c; }
 }
-.header-mark:hover { transform: translateX(-50%) rotate(-4deg) scale(1.05); }
-.header-mark img { display: block; width: 100%; height: auto; filter: drop-shadow(0 4px 14px rgba(5, 10, 24, .35)); }
-@media (max-width: 760px) {
-  .site-header { font-size: 13px; }
-  .header-link { display: none; }
-  .header-cta { font-size: 0; gap: 0; }
-  .header-cta::before { content: 'Book'; font-size: 13px; margin-right: 4px; }
-  .header-mark { top: calc(var(--header-top) - 12px); }
+@media (max-width: 1020px) {
+  .site-header .nav-wrap { width: calc(100% - 28px); height: 66px; margin-top: 10px; }
+  .site-header.tone-dark .menu-toggle { color: #fff; background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .28); }
+  .site-header .brand-image { width: 92px; height: 56px; }
 }
-
-/* ---------- full-screen menu ---------- */
-.site-menu {
-  position: fixed; inset: 0; z-index: 50; background: var(--night); color: #fff; display: flex; flex-direction: column;
-  padding: var(--header-top) var(--gutter) 28px; overflow-y: auto; animation: menuIn .35s cubic-bezier(.2, .7, .2, 1);
-}
-.site-menu-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; letter-spacing: .14em; color: var(--note); font-weight: 700; }
-.site-menu-top button { display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; color: #fff; font: 500 15px 'Outfit', sans-serif; letter-spacing: 0; cursor: pointer; }
-.site-menu-links { margin: auto 0; display: flex; flex-direction: column; padding: 40px 0; }
-.site-menu-links a {
-  display: flex; align-items: baseline; gap: 18px; font: 400 clamp(38px, 6.4vw, 92px)/1.02 'Outfit', sans-serif;
-  letter-spacing: var(--tracking-display); color: #fff; opacity: 0; animation: menuLink .5s cubic-bezier(.2, .7, .2, 1) forwards;
-  animation-delay: calc(var(--i) * 45ms + 80ms); transition: color .2s;
-}
-.site-menu-links a small { font: 600 11px 'DM Sans', sans-serif; letter-spacing: .1em; color: var(--note); width: 22px; }
-.site-menu-links a:hover, .site-menu-links a.active { color: var(--mint); }
-.site-menu-links .site-menu-cta { color: var(--gold); font-size: clamp(22px, 2.6vw, 34px); margin-top: 22px; padding-left: 40px; gap: 8px; align-items: center; }
-.site-menu-foot { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; font-size: 13px; color: var(--note); border-top: 1px solid var(--rule); padding-top: 18px; }
-.site-menu-foot span, .site-menu-foot a { display: inline-flex; align-items: center; gap: 7px; }
-.site-menu-foot a { color: #fff; }
-@keyframes menuIn { from { opacity: 0; } }
-@keyframes menuLink { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 
 /* ---------- the pinned journey ---------- */
 .journey { height: var(--journey-height); position: relative; z-index: 2; background: var(--night); }
@@ -115,9 +90,21 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--focus); outline
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0;
   pointer-events: none; will-change: opacity, transform, filter;
 }
-.journey-hero-title { font: 600 var(--type-hero)/1 'Outfit', sans-serif; letter-spacing: -0.05em; margin: 0; opacity: .3; color: #fff; }
+.journey-hero-title { font: 600 var(--type-hero)/1 'Outfit', sans-serif; letter-spacing: -0.05em; margin: 0; opacity: .7; color: #fff; }
+.journey-kicker {
+  position: absolute; top: max(118px, 19%); left: 0; right: 0; margin: 0; display: flex; justify-content: center; align-items: center;
+  gap: 8px; font: 700 11px 'Outfit', sans-serif; letter-spacing: .2em; color: var(--gold); text-shadow: 0 2px 12px rgba(10, 31, 77, .45);
+}
+.journey-hero-foot {
+  position: absolute; left: var(--gutter); right: var(--gutter); bottom: clamp(26px, 6vh, 60px);
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px;
+}
+.journey-hero-tagline { margin: 0; font: 500 clamp(24px, 2.6vw, 38px)/1.1 'Outfit', sans-serif; letter-spacing: -0.035em; color: #fff; text-shadow: 0 2px 18px rgba(10, 31, 77, .4); }
+.journey-hero-text { margin: 0; max-width: 520px; font-size: 13px; line-height: 1.5; color: #e4edff; }
+.journey-hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px; }
+.button-gold { background: var(--gold); color: #10285a; box-shadow: 0 8px 24px rgba(250, 206, 23, .3); }
+.button-gold:hover { background: #ffda35; }
 .journey[data-shader-word] .journey-hero-title { opacity: 0; }
-.journey-hero-line { position: absolute; bottom: 32px; margin: 0 24px; font-size: 13px; text-align: center; line-height: 1.5; }
 .journey-portal { mix-blend-mode: difference; }
 .journey-portal-title { font: 400 var(--type-portal)/0.94 'Outfit', sans-serif; letter-spacing: var(--tracking-display); text-align: center; margin: 0; color: #fff; }
 .journey-aside { position: absolute; top: 47%; margin: 0; max-width: 190px; font-size: 13px; line-height: 1.3; color: #fff; }
@@ -128,7 +115,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--focus); outline
 @keyframes bob { 50% { transform: translateY(5px); } }
 @media (min-width: 1800px) { .journey-aside { font-size: 16px; max-width: 230px; } }
 @media (max-width: 760px) {
-  .journey-hero-line { font-size: 11px; bottom: 26px; }
+  .journey-kicker { top: 104px; font-size: 10px; }
+  .journey-hero-foot { bottom: 22px; }
+  .journey-hero-text { font-size: 12px; }
   .journey-aside { top: auto; bottom: 42px; font-size: 10px; max-width: 150px; }
 }
 html[data-in-journey] .float-contact, html[data-in-journey] .back-top { opacity: 0; pointer-events: none; }
@@ -137,7 +126,7 @@ html[data-in-journey] .float-contact, html[data-in-journey] .back-top { opacity:
 /* ---------- the white section ---------- */
 .app-section {
   position: relative; z-index: 2; overflow: hidden; background: #fff; color: var(--night);
-  padding: 26px var(--gutter) 100px; scroll-margin-top: 20px;
+  padding: 26px var(--gutter) 100px; scroll-margin-top: 100px;
 }
 .app-label { border-top: 1px solid var(--night); padding-top: 14px; font-size: 13px; }
 .app-label::before { content: '•'; margin-right: 8px; color: var(--coral); }
@@ -232,4 +221,5 @@ html[data-in-journey] .float-contact, html[data-in-journey] .back-top { opacity:
 @media (prefers-reduced-motion: reduce) {
   .footer { position: relative; }
   .journey-note span, .app-section .hero-sticker, .page-hero::before { animation: none; }
+  .site-header .nav-wrap { transition: none; }
 }

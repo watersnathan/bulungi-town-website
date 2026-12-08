@@ -36,7 +36,7 @@ void main(){
   // The moving field: royal and cyan waves, a sunny band at the top, a deep pool at the bottom.
   float flow=sin(uv.x*5.+uv.y*3.+t)+.45*sin(uv.x*8.-uv.y*4.-t*.8);
   vec3 field=mix(royal,cyan,ss(-1.,1.,flow));
-  field=mix(field,gold,ss(.68,1.12,uv.y+.10*sin(uv.x*7.+t))*.85);
+  field=mix(field,gold,ss(.74,1.16,uv.y+.10*sin(uv.x*7.+t))*.75);
   field=mix(field,sky,ss(-.4,.9,sin(uv.x*6.-uv.y*4.+t*.7))*.32);
   field=mix(field,deep,ss(.35,-.05,uv.y)*.55);
   // Two bowed shutters close towards a narrow slit.
@@ -75,12 +75,13 @@ void main(){
   float innerBand=exp(-pow((archDistance+.025)/.035,2.));
   vec3 warm=mix(field,vec3(1.,.74,.12),ss(.65,.80,s)*.55);
   warm=mix(warm,vec3(1.,.95,.62),innerBand*.68+lightFront*.20);
-  vec3 exterior=mix(vec3(.02,.09,.20),vec3(.004,.008,.03),ss(.69,.81,s));
-  exterior*=outerGlow;
+  // The night around the doorway stays brand navy; a cyan glow hugs the contour.
+  vec3 nightBase=vec3(.035,.09,.23);
+  vec3 exterior=nightBase+vec3(.03,.10,.18)*outerGlow*(1.-.5*ss(.69,.81,s));
   vec3 sculpted=mix(exterior,warm,archMask);
   sculpted=mix(sculpted,vec3(.27,.71,.95),rim*.58);
   sculpted+=vec3(.02,.06,.12)*outerGlow*(1.-archMask);
-  sculpted*=footFade;
+  sculpted=mix(nightBase,sculpted,footFade);
   vec3 result=mix(field,sculpted,ss(.64,.69,s));
   // A winding path of light flows out of the doorway's foot and widens towards the viewer.
   float d=clamp((.56-tex.y)/.56,0.,1.3);
@@ -101,7 +102,8 @@ void main(){
   float riverReveal=ss(revealFront-.12,revealFront+.12,tex.y);
   result+=river*riverReveal*ss(.855,.88,s);
   vec3 shutterColor=mix(gold,royal,ss(.04,.5,abs(uv.y-.5)));
-  result=mix(shutterColor*curtain,result,opening);
+  vec3 night=mix(vec3(.04,.10,.26),vec3(.08,.20,.45),ss(0.,1.,uv.y))+vec3(.02,.05,.09)*exp(-dot((uv-.5)*vec2(aspect,1.),(uv-.5)*vec2(aspect,1.))*2.5);
+  result=mix(mix(night,shutterColor,curtain),result,opening);
   float grain=hash(gl_FragCoord.xy*.37)-.5;
   result+=grain*.012*max(curtain,opening)*mix(1.,.25,transition);
   // The soft-play cushion, turned by the cursor, behind the name and its light.
@@ -110,7 +112,7 @@ void main(){
     float cushionScale=min(.58,aspect*.43)*.60;
     vec2 cushionUV=(uv-.5)*vec2(aspect,1.)/cushionScale;
     float aura=exp(-dot(cushionUV/vec2(1.1,.85),cushionUV/vec2(1.1,.85))*1.5);
-    result=mix(result,vec3(.05,.16,.42),aura*.28*cushionVisibility);
+    result=mix(result,vec3(.06,.18,.46),aura*.34*cushionVisibility);
     if(length(cushionUV)<1.25){
       vec3 origin=vec3(cushionUV,1.25);
       float ray=0.;float hit=0.;vec3 surface=origin;
@@ -130,11 +132,11 @@ void main(){
         vec3 local=cushionLocal(surface);
         float light=clamp(dot(normal,normalize(vec3(-.4,.65,1.))),0.,1.);
         float shade=clamp(.18+.70*light+.08*sin(local.x*3.+local.y*2.),0.,1.);
-        vec3 vinyl=mix(vec3(.08,.22,.62),royal,ss(.05,.40,shade));
-        vinyl=mix(vinyl,cyan,ss(.40,.80,shade));
-        vinyl=mix(vinyl,vec3(.85,.96,1.),ss(.86,1.,shade)*.8);
+        vec3 vinyl=mix(vec3(.80,.47,.02),vec3(.96,.70,.05),ss(.05,.40,shade));
+        vinyl=mix(vinyl,gold,ss(.40,.78,shade));
+        vinyl=mix(vinyl,vec3(1.,.97,.80),ss(.86,1.,shade)*.85);
         float seam=exp(-pow(local.z/.02,2.));
-        vinyl=mix(vinyl,gold,seam*.75);
+        vinyl=mix(vinyl,royal,seam*.8);
         vinyl+=(hash(gl_FragCoord.xy*.91)-.5)*.035;
         result=mix(result,vinyl,cushionVisibility*.9);
       }
@@ -163,7 +165,7 @@ void main(){
     float spot=exp(-pow((uv.x-pointer.x)/.15,2.))*pointerActive;
     float glyph=texture2D(wordImage,uv).a;
     float blurred=texture2D(blurredWordImage,uv).a;
-    float wordAlpha=mix(glyph,blurred,ss(0.,.18,spot))*(.30+.68*spot);
+    float wordAlpha=mix(glyph,blurred,ss(0.,.18,spot))*(.62+.36*spot);
     vec2 lightOrigin=vec2(mix(.5,pointer.x,.65),.5-(pointer.y-.5)*.10);
     float beam=0.;
     for(int i=1;i<=64;i++){

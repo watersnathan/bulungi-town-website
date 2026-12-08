@@ -16,15 +16,26 @@ export type JourneyParts = {
   hero: HTMLElement
   portalCopy: HTMLElement
   note: HTMLElement
-  header: HTMLElement[]
+  heroActions: HTMLElement | null
 }
 
 // shutter colours in the shader (gold at the slit, royal blue at the edges)
 const GOLD = [250, 207, 23]
 const ROYAL = [44, 100, 204]
 
+// Scroll → story progress. The opening plays quickly (the hero is reached after ~14% of the scroll), and the hero
+// gets the longest stay before the doorway and the path of light.
+const KEYS: [number, number][] = [[0, 0], [0.13, 0.42], [0.2, 0.49], [0.55, 0.59], [1, 1]]
+export function storyProgress(raw: number) {
+  for (let i = 1; i < KEYS.length; i++) {
+    const [r0, s0] = KEYS[i - 1], [r1, s1] = KEYS[i]
+    if (raw <= r1) return mix(s0, s1, (raw - r0) / (r1 - r0))
+  }
+  return 1
+}
+
 export function startJourney(parts: JourneyParts, word: string): () => void {
-  const { journey, stage, canvas, intro, lines, hero, portalCopy, note, header } = parts
+  const { journey, stage, canvas, intro, lines, hero, portalCopy, note, heroActions } = parts
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' })
   let disposed = false
@@ -151,7 +162,7 @@ export function startJourney(parts: JourneyParts, word: string): () => void {
   const started = performance.now()
   let target = 0, current = 0, last = 0, active = true, raf = 0
 
-  const progress = () => clamp(-journey.getBoundingClientRect().top / (journey.offsetHeight - innerHeight))
+  const progress = () => storyProgress(clamp(-journey.getBoundingClientRect().top / (journey.offsetHeight - innerHeight)))
   function measure() {
     target = progress()
     if (ready && gl) {
@@ -174,8 +185,8 @@ export function startJourney(parts: JourneyParts, word: string): () => void {
     pointer.y += (pointer.aimY - pointer.y) * follow
     pointer.active += (pointer.target - pointer.active) * (1 - Math.exp(-dt / 120))
 
-    // the words un-blur over 1.5 s after load, then fade as the shutters open
-    const reveal = reduced.matches ? 1 : smooth(0, 1500, now - started)
+    // the words un-blur quickly after load, then fade as the shutters open
+    const reveal = reduced.matches ? 1 : smooth(0, 650, now - started)
     intro.style.opacity = String((1 - smooth(0.36, 0.43, s)) * reveal)
     intro.style.filter = `blur(${(1 - reveal) * 22}px)`
     intro.style.transform = `scale(${1 + (1 - reveal) * 0.05})`
@@ -215,12 +226,11 @@ export function startJourney(parts: JourneyParts, word: string): () => void {
     hero.style.transform = `scale(${1 + smooth(0.59, 0.65, s) * 0.025})`
     portalCopy.style.opacity = String(smooth(0.88, 0.96, s))
     portalCopy.style.transform = `translateY(${(1 - smooth(0.88, 0.96, s)) * 20}px)`
-    // the site header fades in with the hero and stays; it's inert until mostly visible
-    const headerAlpha = smooth(0.43, 0.5, s)
-    for (const el of header) {
-      el.style.opacity = String(headerAlpha)
-      el.style.pointerEvents = headerAlpha > 0.6 ? '' : 'none'
-      el.inert = headerAlpha < 0.6
+    // the hero's buttons only take the pointer and focus while the hero is mostly visible
+    if (heroActions) {
+      const usable = smooth(0.42, 0.49, s) * (1 - smooth(0.59, 0.65, s)) > 0.6
+      heroActions.style.pointerEvents = usable ? 'auto' : 'none'
+      heroActions.inert = !usable
     }
     note.style.opacity = String((1 - smooth(0.015, 0.08, s)) * reveal)
     // floating buttons stay out of the way until the journey is over
@@ -254,11 +264,6 @@ export function startJourney(parts: JourneyParts, word: string): () => void {
     stage.removeEventListener('pointermove', onPointerMove)
     stage.removeEventListener('pointerleave', onPointerLeave)
     window.removeEventListener('blur', onPointerLeave)
-    for (const el of header) {
-      el.style.opacity = ''
-      el.style.pointerEvents = ''
-      el.inert = false
-    }
     if (gl) {
       textures.forEach((t) => gl.deleteTexture(t))
       shaders.forEach((sh) => gl.deleteShader(sh))

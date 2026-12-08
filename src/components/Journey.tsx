@@ -1,11 +1,12 @@
 import { Fragment, useEffect, useRef } from 'react'
+import { Link } from 'react-router-dom'
+import { ArrowUpRight, MapPin, Sparkles } from 'lucide-react'
 import { startJourney } from '../lib/journey'
 
 // Copy for the pinned opening. WORD is the lowercase name lit by the shader in the hero.
 export const WORD = 'bulungi'
 const intro = ['play', 'laugh', 'enjoy']
 const journeyLabel = 'Play, laugh, and enjoy. Welcome to Bulungi Town.'
-const heroLine = 'Café · Arcade · Soft play — an indoor family destination at YK Lugogo Mall, Kampala.'
 const portal = {
   left: ['Arcade games, a soft', 'play zone and a café,', 'all under one roof.'],
   title: ['good days', 'start together.'],
@@ -28,7 +29,7 @@ export function Journey() {
       journey: journey.current!, stage: stage.current!, canvas: canvas.current!,
       intro: introRef.current!, hero: hero.current!, portalCopy: portalCopy.current!, note: note.current!,
       lines: [...introRef.current!.children] as HTMLElement[],
-      header: [...document.querySelectorAll<HTMLElement>('[data-site-header]')],
+      heroActions: hero.current!.querySelector<HTMLElement>('.journey-hero-actions'),
     }
     return startJourney(parts, WORD)
   }, [])
@@ -43,8 +44,16 @@ export function Journey() {
           ))}
         </div>
         <div ref={hero} className="journey-hero">
+          <p className="journey-kicker"><Sparkles size={14} /> WELCOME TO BULUNGI TOWN</p>
           <h1 className="journey-hero-title">{WORD}</h1>
-          <p className="journey-hero-line">{heroLine}</p>
+          <div className="journey-hero-foot">
+            <p className="journey-hero-tagline">Play, laugh, and enjoy!</p>
+            <p className="journey-hero-text">Café · Arcade · Soft play — an indoor family destination at YK Lugogo Mall, Kampala.</p>
+            <div className="journey-hero-actions">
+              <Link className="button button-gold" to="/experiences">FIND YOUR KIND OF FUN <ArrowUpRight size={16} /></Link>
+              <Link className="button button-glass" to="/contact"><MapPin size={15} /> PLAN YOUR VISIT</Link>
+            </div>
+          </div>
         </div>
         <div ref={portalCopy} className="journey-portal">
           <p className="journey-aside journey-left">{lines(portal.left)}</p>
