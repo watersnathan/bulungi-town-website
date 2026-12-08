@@ -2,6 +2,10 @@
 
 A responsive React + TypeScript website proposal for Bulungi Town at YK Lugogo Mall, Kampala. It uses Vite, Tailwind CSS, Framer Motion, Lucide React, React Router and optional Supabase form storage.
 
+## Motion and scroll journey
+
+The home page opens with a pinned scroll journey (7.2 screens, 6.5 on phones) drawn by one hand-written WebGL shader: "play / laugh / enjoy" un-blurs on load, two bowed shutters close over the words, then open onto a moving blue, cyan and yellow field with a soft-play cushion that turns with the cursor, an arcade-style LED dot matrix and the name "bulungi" lit by a spotlight that follows the pointer. The field gathers into a doorway of light and a winding path of light flows out of it under "good days start together." A white section then scrolls up over the stage, and the footer waits underneath with a full-width wordmark. Wheel scrolling glides with inertia. Reduced motion turns off the ambient animation and easing, and browsers without WebGL see a still brand gradient.
+
 ## Local setup
 
 1. Install Node.js 20 or later.
@@ -39,10 +43,17 @@ With `VITE_WHATSAPP_NUMBER` set, contact and party forms open a prefilled WhatsA
 
 ```text
 src/
-  App.tsx             Routes, pages, interactions and reusable UI
-  styles.css          Responsive visual system and page styling
-  lib/backend.ts      Optional Supabase submissions and email fallback
-  main.tsx            Vite entry point
+  App.tsx                   Routes, pages, interactions and reusable UI
+  styles.css                Responsive visual system and page styling
+  experience.css            Journey, blended header, menu, white "lid" sections, sticky footer reveal
+  components/Journey.tsx    The home page's pinned scroll journey (shader canvas + HTML layers)
+  components/Rhythm.tsx     Five dotted rings in the brand gradient
+  components/Wordmark.tsx   Full-width footer wordmark (crisp top, blurred baseline)
+  lib/shader.ts             The full-screen WebGL fragment shader
+  lib/journey.ts            WebGL setup, the lit-name texture and the scroll timeline
+  lib/wheelGlide.ts         Wheel inertia on the real page scroll
+  lib/backend.ts            Optional Supabase submissions and email fallback
+  main.tsx                  Vite entry point
 public/
   bulungi-town-logo.png         Cropped transparent supplied logo
   bulungi-town-logo-original.png Supplied original logo image
