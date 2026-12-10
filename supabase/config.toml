@@ -1,0 +1,5 @@
+[functions.submit-visit-plan]
+verify_jwt = true
+
+[functions.update-visit-plan]
+verify_jwt = true

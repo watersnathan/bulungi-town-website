@@ -14,6 +14,10 @@ The home page opens with a pinned scroll journey (6 screens, 5.2 on phones) draw
 4. Run `npm run dev` and open the local URL Vite prints.
 5. Run `npm run build` to create the deployable site in `dist/`.
 
+### Presentation demo mode
+
+`VITE_DEMO_MODE=true` keeps the Plan My Visit form in preview mode: sample menu selections and prices update an illustrative UGX estimate, and submitting shows a sample management reply without sending an email or WhatsApp message. Use **Print / Save as PDF** to present or save the sample plan. The current sample items and rates are defined by `menuPreview` and `demoActivityPrices` in `src/App.tsx`; replace them with management-approved content before setting `VITE_DEMO_MODE=false` for live enquiries. Demo prices are not Bulungi Town's official rates.
+
 ## GitHub Pages (free hosting)
 
 The repository is configured to publish the `dist/` folder to GitHub Pages whenever changes are pushed to `main`. In the repository settings, open **Pages** and select **GitHub Actions** as the build and deployment source. The site will then be available at `https://watersnathan.github.io/bulungi-town-website/`.
@@ -33,7 +37,7 @@ With `VITE_WHATSAPP_NUMBER` set, contact and party forms open a prefilled WhatsA
 - The supplied logo is included in `public/bulungi-town-logo-original.png`; the header and footer use a whitespace-cropped transparent copy at `public/bulungi-town-logo.png`.
 - The theme in `src/styles.css` and `tailwind.config.js` follows the supplied logo: deep blue `#1C448C`, royal blue `#2C64CC`, cyan `#44B4E4`, and yellow `#FACE17`.
 - Photos are remote Unsplash stock demonstrations. They are labelled illustrative and must be replaced with approved Bulungi Town photography before public launch.
-- Attraction sub-details, opening hours, prices, package contents, social links and WhatsApp number are not invented. Ask management to verify and provide these.
+- Official attraction sub-details, opening hours, prices, package contents, social links and WhatsApp number still need management approval. The Plan My Visit screen uses prominently labelled sample menu items and rates for presentation only; do not treat them as Bulungi Town's real offer.
 - WhatsApp and social links are optional environment values (`VITE_WHATSAPP_NUMBER`, `VITE_INSTAGRAM_URL`, `VITE_FACEBOOK_URL`, `VITE_TIKTOK_URL`) and should be supplied by management. WhatsApp form drafts require the approved phone number.
 - Gallery video playback is enabled when a management-approved video URL is supplied as `VITE_GALLERY_VIDEO_URL`.
 - Booking forms submit enquiries only. No booking or availability is confirmed.
@@ -61,3 +65,6 @@ public/
   sitemap.xml
 supabase/schema.sql   Optional enquiries table and RLS starting point
 ```
+
+
+POS integration is currently disabled. The website does not export orders or send bookings to any POS system.
